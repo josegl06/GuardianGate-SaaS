@@ -2,7 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
-import { Shield, Briefcase, ChevronRight } from "lucide-react";
+import { Briefcase, ChevronRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -56,20 +56,8 @@ export default function LoginPage() {
               Select a role to sign in
             </p>
             <Button
-              onClick={() => login("superadmin")}
-              className="w-full justify-between"
-              size="lg"
-            >
-              <div className="flex items-center gap-3">
-                <Shield className="h-5 w-5" />
-                Sign in as Super Admin
-              </div>
-              <ChevronRight className="h-5 w-5" />
-            </Button>
-            <Button
               onClick={() => login("company_admin")}
               className="w-full justify-between"
-              variant="secondary"
               size="lg"
             >
               <div className="flex items-center gap-3">
