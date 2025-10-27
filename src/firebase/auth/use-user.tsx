@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useEffect, useState } from 'react';
 import { useFirebase, UserHookResult } from '@/firebase/provider';
 import { IdTokenResult } from 'firebase/auth';
 
@@ -15,32 +15,18 @@ export interface UserWithClaims extends UserHookResult {
  */
 export const useUser = (): UserWithClaims => {
   const { user, isUserLoading, userError } = useFirebase();
+  const [claims, setClaims] = useState<IdTokenResult['claims'] | null>(null);
 
-  // Memoize claims to prevent unnecessary re-renders.
-  const customClaims = useMemo(() => {
-    // When loading or if there's no user, there are no claims.
-    if (isUserLoading || !user) {
-      return null;
+  useEffect(() => {
+    if (user) {
+      user.getIdTokenResult().then((idTokenResult) => {
+        setClaims(idTokenResult.claims);
+      });
+    } else {
+      setClaims(null);
     }
-    
-    // The claims are on the stsTokenManager property of the user object
-    // after a token refresh. We need to cast the user to 'any' to access it.
-    const tokenResult = (user as any).stsTokenManager?.accessToken;
-
-    if (tokenResult) {
-      try {
-        // The token is a JWT, so we decode the payload part.
-        const payload = JSON.parse(atob(tokenResult.split('.')[1]));
-        return payload;
-      } catch (e) {
-        console.error("Error decoding custom claims:", e);
-        return null;
-      }
-    }
-
-    return null;
-  }, [user, isUserLoading]);
+  }, [user]);
 
   // Include customClaims in the returned object.
-  return { user, isUserLoading, userError, customClaims };
+  return { user, isUserLoading, userError, customClaims: claims };
 };

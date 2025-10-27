@@ -1,7 +1,6 @@
-
 'use client';
 import { initializeFirebase } from "..";
-import { signInWithCustomToken, signInWithEmailAndPassword, createUserWithEmailAndPassword, AuthErrorCodes, Auth, signInAnonymously } from "firebase/auth";
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword, AuthErrorCodes, Auth, signInAnonymously } from "firebase/auth";
 
 const { auth } = initializeFirebase();
 
