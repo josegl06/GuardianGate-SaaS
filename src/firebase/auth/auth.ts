@@ -36,17 +36,17 @@ export const signInWithSuperAdmin = async (email: string, password: string) => {
     } catch (signInError: any) {
         // If sign-in fails, it might be because the user doesn't exist.
         // Let's try creating a new user.
-        if (signInError.code === AuthErrorCodes.INVALID_CREDENTIAL) {
+        if (signInError.code === AuthErrorCodes.INVALID_CREDENTIAL || signInError.code === 'auth/user-not-found') {
             console.log("Sign-in failed, attempting to create a new Super Admin user...");
             try {
                 await createUserWithEmailAndPassword(auth, email, password);
                 console.log("Super Admin user created and signed in successfully.");
             } catch (creationError: any) {
-                // If creation also fails, it's likely a different issue (e.g., password too weak,
-                // or the email is already in use with a different credential type).
-                // We re-throw the creation error as it's more specific.
-                console.error("Error creating Super Admin user:", creationError);
-                throw creationError;
+                // If creation also fails, it's likely because the user already exists
+                // (e.g., race condition or password was wrong in the first place).
+                // In this case, we re-throw the original sign-in error as it's more relevant.
+                console.error("Error creating Super Admin user, likely because they already exist:", creationError);
+                throw signInError;
             }
         } else {
             // Handle other potential sign-in errors (e.g., network issues)
