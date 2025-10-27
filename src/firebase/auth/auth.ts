@@ -1,7 +1,7 @@
 
 'use client';
 import { initializeFirebase } from "..";
-import { signInWithCustomToken, signInWithEmailAndPassword, createUserWithEmailAndPassword, AuthErrorCodes } from "firebase/auth";
+import { signInWithCustomToken, signInWithEmailAndPassword, createUserWithEmailAndPassword, AuthErrorCodes, Auth } from "firebase/auth";
 
 const { auth } = initializeFirebase();
 
@@ -26,31 +26,33 @@ export const signInWithCompanyAdmin = async () => {
 
 /**
  * Signs in or creates a super admin user.
- * It attempts to sign in with a predefined email and password.
- * If the user doesn't exist, it creates the user with the same credentials.
- * NOTE: This flow does not set custom claims. Custom claims must be set
- * from a secure backend environment (e.g., a Cloud Function).
+ * It attempts to sign in with the provided credentials. If that fails (likely
+ * because the user doesn't exist), it then attempts to create the user.
  */
 export const signInWithSuperAdmin = async (email: string, password: string) => {
     try {
-        // Attempt to sign in the user
+        // Attempt to sign in the user first
         await signInWithEmailAndPassword(auth, email, password);
         console.log("Super Admin signed in successfully.");
-    } catch (error: any) {
-        // If sign-in fails because the user doesn't exist or credential is bad, create them.
-        if (error.code === AuthErrorCodes.INVALID_CREDENTIAL) {
-            console.log("Super Admin user not found or invalid credential, creating a new one...");
+    } catch (signInError: any) {
+        // If sign-in fails, it might be because the user doesn't exist.
+        // Let's try creating a new user.
+        if (signInError.code === AuthErrorCodes.INVALID_CREDENTIAL) {
+            console.log("Sign-in failed, attempting to create a new Super Admin user...");
             try {
                 await createUserWithEmailAndPassword(auth, email, password);
                 console.log("Super Admin user created and signed in successfully.");
-            } catch (creationError) {
+            } catch (creationError: any) {
+                // If creation also fails, it's likely a different issue (e.g., password too weak,
+                // or the email is already in use with a different credential type).
+                // We re-throw the creation error as it's more specific.
                 console.error("Error creating Super Admin user:", creationError);
                 throw creationError;
             }
         } else {
-            // Handle other potential errors
-            console.error("Super Admin sign-in error:", error);
-            throw error;
+            // Handle other potential sign-in errors (e.g., network issues)
+            console.error("Super Admin sign-in error:", signInError);
+            throw signInError;
         }
     }
 };
