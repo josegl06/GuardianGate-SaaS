@@ -2,7 +2,8 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
-import { Briefcase, ChevronRight } from "lucide-react";
+import { Briefcase, ChevronRight, Shield } from "lucide-react";
+import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -68,9 +69,14 @@ export default function LoginPage() {
             </Button>
           </CardContent>
         </Card>
-        <p className="mt-6 text-center text-xs text-muted-foreground">
-          This is a simulated login. No credentials required.
-        </p>
+        <div className="mt-6 text-center text-xs text-muted-foreground">
+           <p>This is a simulated login. No credentials required.</p>
+            <Button variant="link" asChild className="text-xs">
+                <Link href="/super-admin-login">
+                    <Shield className="mr-2 h-4 w-4" /> Are you a Super Admin?
+                </Link>
+            </Button>
+        </div>
       </div>
     </main>
   );
