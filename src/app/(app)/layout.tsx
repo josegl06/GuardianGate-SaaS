@@ -40,17 +40,17 @@ const companyNav = [
 ];
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
-  const { user, isUserLoading } = useUser();
+  const { user, isUserLoading, customClaims } = useUser();
   const router = useRouter();
   const pathname = usePathname();
 
   useEffect(() => {
     if (!isUserLoading && !user) {
       router.push(`/login?from=${pathname}`);
-    } else if (!isUserLoading && user && user.customClaims?.role !== "company_admin") {
+    } else if (!isUserLoading && user && customClaims?.role === "superadmin") {
       router.push("/admin/dashboard");
     }
-  }, [user, isUserLoading, router, pathname]);
+  }, [user, isUserLoading, router, pathname, customClaims]);
 
   if (isUserLoading || !user) {
     return (

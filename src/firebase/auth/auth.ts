@@ -1,7 +1,7 @@
 
 'use client';
 import { initializeFirebase } from "..";
-import { signInWithCustomToken, signInWithEmailAndPassword, createUserWithEmailAndPassword, AuthErrorCodes, Auth } from "firebase/auth";
+import { signInWithCustomToken, signInWithEmailAndPassword, createUserWithEmailAndPassword, AuthErrorCodes, Auth, signInAnonymously } from "firebase/auth";
 
 const { auth } = initializeFirebase();
 
@@ -18,7 +18,7 @@ const SIMULATED_TOKENS = {
 // Simplified sign-in for a company admin (still simulated)
 export const signInWithCompanyAdmin = async () => {
     try {
-        await signInWithCustomToken(auth, SIMULATED_TOKENS.company_admin);
+        await signInAnonymously(auth);
     } catch (error) {
         console.error("Company Admin sign-in error:", error);
     }

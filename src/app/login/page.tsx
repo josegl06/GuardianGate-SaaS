@@ -9,10 +9,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useUser } from "@/firebase";
 import { Icons } from "@/components/icons";
-import { signInWithCompanyAdmin, signInWithSuperAdmin } from "@/firebase/auth/auth";
+import { signInWithCompanyAdmin } from "@/firebase/auth/auth";
 
 export default function LoginPage() {
-  const { user, isUserLoading } = useUser();
+  const { user, isUserLoading, customClaims } = useUser();
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -22,12 +22,14 @@ export default function LoginPage() {
       if (from) {
         router.push(from);
       } else {
-        router.push(
-          user.customClaims?.role === "superadmin" ? "/admin/dashboard" : "/dashboard"
-        );
+        if (customClaims?.role === "superadmin") {
+          router.push("/admin/dashboard");
+        } else {
+          router.push("/dashboard");
+        }
       }
     }
-  }, [user, isUserLoading, router, searchParams]);
+  }, [user, isUserLoading, router, searchParams, customClaims]);
 
   if (isUserLoading || user) {
     return (
