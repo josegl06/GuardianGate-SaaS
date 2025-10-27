@@ -111,12 +111,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <SidebarInset>
            <header className="sticky top-0 z-10 flex h-14 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm sm:h-16 sm:px-6">
               <div className="md:hidden">
-                <SidebarTrigger asChild>
-                  <Button variant="outline" size="icon" className="shrink-0">
-                    <PanelLeft className="h-5 w-5" />
-                    <span className="sr-only">Toggle navigation menu</span>
-                  </Button>
-                </SidebarTrigger>
+                <SidebarTrigger />
               </div>
               <div className="flex-1">
                 <h1 className="text-lg font-semibold md:text-xl font-headline">Innovate Inc.</h1>
