@@ -55,7 +55,7 @@ export default function AdminLayout({
 
   return (
     <SidebarProvider>
-      <div className="min-h-screen">
+      <div>
         <Sidebar
           variant="sidebar"
           collapsible="icon"
