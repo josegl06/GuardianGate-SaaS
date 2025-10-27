@@ -1,19 +1,47 @@
+
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
-import { Shield, ChevronRight } from "lucide-react";
+import { Shield } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useUser } from "@/firebase";
 import { Icons } from "@/components/icons";
 import { signInWithSuperAdmin } from "@/firebase/auth/auth";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { useToast } from "@/hooks/use-toast";
+
+const formSchema = z.object({
+  email: z.string().email({ message: "Please enter a valid email." }),
+  password: z.string().min(6, { message: "Password must be at least 6 characters." }),
+});
 
 export default function SuperAdminLoginPage() {
   const { user, isUserLoading } = useUser();
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { toast } = useToast();
+
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      email: "jgomez@goldtechpty.com",
+      password: "password123",
+    },
+  });
 
   useEffect(() => {
     if (!isUserLoading && user) {
@@ -25,6 +53,18 @@ export default function SuperAdminLoginPage() {
       }
     }
   }, [user, isUserLoading, router, searchParams]);
+
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    try {
+      await signInWithSuperAdmin(values.email, values.password);
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Authentication Failed",
+        description: error.message || "An unexpected error occurred.",
+      });
+    }
+  }
 
   if (isUserLoading || user) {
     return (
@@ -48,22 +88,62 @@ export default function SuperAdminLoginPage() {
             <CardTitle className="mt-4 text-3xl">GuardianGate</CardTitle>
             <p className="text-muted-foreground">Super Admin Portal</p>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <Button
-              onClick={signInWithSuperAdmin}
-              className="w-full justify-between"
-              size="lg"
-            >
-              <div className="flex items-center gap-3">
-                <Shield className="h-5 w-5" />
-                Sign in as Super Admin
-              </div>
-              <ChevronRight className="h-5 w-5" />
-            </Button>
+          <CardContent>
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Email</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder="admin@example.com"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="password"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Password</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="password"
+                          placeholder="••••••••"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <Button
+                  type="submit"
+                  className="w-full"
+                  disabled={form.formState.isSubmitting}
+                >
+                  {form.formState.isSubmitting ? (
+                    "Signing in..."
+                  ) : (
+                    <>
+                      <Shield className="mr-2 h-5 w-5" />
+                      Sign in as Super Admin
+                    </>
+                  )}
+                </Button>
+              </form>
+            </Form>
           </CardContent>
         </Card>
         <p className="mt-6 text-center text-xs text-muted-foreground">
-          This is a simulated login. No credentials required.
+          The user will be created if it does not exist.
         </p>
       </div>
     </main>
