@@ -37,19 +37,16 @@ export const signInWithSuperAdmin = async () => {
         await signInWithEmailAndPassword(auth, email, password);
         console.log("Super Admin signed in successfully.");
     } catch (error: any) {
-        // If the user does not exist, create them
-        if (error.code === AuthErrorCodes.USER_DELETED) { // user-not-found in older SDKs
-            console.log("Super Admin user not found, creating a new one...");
+        // If sign-in fails because the user doesn't exist (or credential is bad), create them.
+        if (error.code === AuthErrorCodes.INVALID_CREDENTIAL) { 
+            console.log("Super Admin user not found or invalid credential, creating a new one...");
             try {
                 await createUserWithEmailAndPassword(auth, email, password);
                 console.log("Super Admin user created and signed in successfully.");
             } catch (creationError) {
                 console.error("Error creating Super Admin user:", creationError);
             }
-        } else if (error.code === AuthErrorCodes.INVALID_PASSWORD) { // wrong-password
-            console.error("Super Admin sign-in error: Invalid password.");
-        }
-        else {
+        } else {
             // Handle other potential errors
             console.error("Super Admin sign-in error:", error);
         }
