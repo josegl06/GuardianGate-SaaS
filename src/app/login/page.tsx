@@ -7,28 +7,29 @@ import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { useAuth } from "@/contexts/auth-context";
+import { useUser } from "@/firebase";
 import { Icons } from "@/components/icons";
+import { signInWithCompanyAdmin, signInWithSuperAdmin } from "@/firebase/auth/auth";
 
 export default function LoginPage() {
-  const { login, user, loading } = useAuth();
+  const { user, isUserLoading } = useUser();
   const router = useRouter();
   const searchParams = useSearchParams();
 
   useEffect(() => {
-    if (!loading && user) {
+    if (!isUserLoading && user) {
       const from = searchParams.get("from");
       if (from) {
         router.push(from);
       } else {
         router.push(
-          user.role === "superadmin" ? "/admin/dashboard" : "/dashboard"
+          user.customClaims?.role === "superadmin" ? "/admin/dashboard" : "/dashboard"
         );
       }
     }
-  }, [user, loading, router, searchParams]);
+  }, [user, isUserLoading, router, searchParams]);
 
-  if (loading || user) {
+  if (isUserLoading || user) {
     return (
       <div className="flex h-screen w-screen items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-4">
@@ -57,7 +58,7 @@ export default function LoginPage() {
               Select a role to sign in
             </p>
             <Button
-              onClick={() => login("company_admin")}
+              onClick={signInWithCompanyAdmin}
               className="w-full justify-between"
               size="lg"
             >

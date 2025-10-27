@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useAuth } from "@/contexts/auth-context";
+import { useUser } from "@/firebase";
 import { useRouter, usePathname } from "next/navigation";
 import { useEffect } from "react";
 import Link from "next/link";
@@ -34,19 +34,19 @@ export default function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { user, loading } = useAuth();
+  const { user, isUserLoading } = useUser();
   const router = useRouter();
   const pathname = usePathname();
 
   useEffect(() => {
-    if (!loading && !user) {
+    if (!isUserLoading && !user) {
       router.push(`/login?from=${pathname}`);
-    } else if (!loading && user && user.role !== "superadmin") {
+    } else if (!isUserLoading && user && user.customClaims?.role !== "superadmin") {
       router.push("/dashboard");
     }
-  }, [user, loading, router, pathname]);
+  }, [user, isUserLoading, router, pathname]);
 
-  if (loading || !user) {
+  if (isUserLoading || !user) {
     return (
       <div className="flex h-screen w-screen items-center justify-center bg-background">
         <Icons.logo className="h-12 w-12 animate-spin text-primary" />

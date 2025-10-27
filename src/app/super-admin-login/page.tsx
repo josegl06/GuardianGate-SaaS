@@ -6,16 +6,17 @@ import { Shield, ChevronRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { useAuth } from "@/contexts/auth-context";
+import { useUser } from "@/firebase";
 import { Icons } from "@/components/icons";
+import { signInWithSuperAdmin } from "@/firebase/auth/auth";
 
 export default function SuperAdminLoginPage() {
-  const { login, user, loading } = useAuth();
+  const { user, isUserLoading } = useUser();
   const router = useRouter();
   const searchParams = useSearchParams();
 
   useEffect(() => {
-    if (!loading && user) {
+    if (!isUserLoading && user) {
       const from = searchParams.get("from");
       if (from) {
         router.push(from);
@@ -23,9 +24,9 @@ export default function SuperAdminLoginPage() {
         router.push("/admin/dashboard");
       }
     }
-  }, [user, loading, router, searchParams]);
+  }, [user, isUserLoading, router, searchParams]);
 
-  if (loading || user) {
+  if (isUserLoading || user) {
     return (
       <div className="flex h-screen w-screen items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-4">
@@ -49,7 +50,7 @@ export default function SuperAdminLoginPage() {
           </CardHeader>
           <CardContent className="space-y-4">
             <Button
-              onClick={() => login("superadmin")}
+              onClick={signInWithSuperAdmin}
               className="w-full justify-between"
               size="lg"
             >
