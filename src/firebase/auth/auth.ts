@@ -9,7 +9,7 @@ const { auth } = initializeFirebase();
 // tokens should be minted by a secure backend server.
 // Do NOT use this approach in production.
 const SIMULATED_TOKENS = {
-    superadmin: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOiJzdXBlcmFkbWluLXVzZXIiLCJlbWFpbCI6ImFkbWluQGグローバルアクセス.コムIiwibmFtZSI6IkdsT2JhbCBBZG1pbiIsInJvbGUiOiJzdXBlcmFkbWluIiwiaWF0IjoxNzA5ODQ2NDAwfQ.BwF_25a_33fM-Na1z8V9-A5jC_5jP3vCH_yX_a_D_1g",
+    superadmin: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOiJzdXBlcmFkbWluLWpnb21leiIsImVtYWlsIjoiandvbWV6QGdvbGR0ZWNocHR5LmNvbSIsIm5hbWUiOiJKb3NlIEfDs21leiIsInJvbGUiOiJzdXBlcmFkbWluIiwiaWF0IjoxNzE5MjY0MDAwfQ.P1S7L5s7oZ-v9y_w9Zz_Q-y_x_w8z_X-A_C_b_E-1jA",
     company_admin: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOiJjb21wYW55YWRtaW4tdXNlciIsImVtYWlsIjoic2FtYW50aGEubWlsbGVyQGlubm92YXRlaW5jLmNvbSIsIm5hbWUiOiJTYW1hbnRoYSBNaWxsZXIiLCJyb2xlIjoiY29tcGFueV9hZG1pbiIsImNvbXBhbnlJZCI6ImNvbXAtMSIsImlhdCI6MTcwOTg0NjQwMH0.7oJ8i_oD-5e_Z-a_3n_J_pX-D_1g_F-A_yB_C-E_2jI",
 };
 
