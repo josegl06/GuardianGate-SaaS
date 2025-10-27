@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useAuth } from "@/contexts/auth-context";
@@ -55,7 +56,7 @@ export default function AdminLayout({
 
   return (
     <SidebarProvider>
-      <div>
+      <div className="flex">
         <Sidebar
           variant="sidebar"
           collapsible="icon"
@@ -99,8 +100,8 @@ export default function AdminLayout({
             </div>
           </SidebarFooter>
         </Sidebar>
-        <SidebarInset>
-           <header className="flex h-14 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm sm:h-16 sm:px-6">
+        <SidebarInset className="flex h-screen flex-col">
+           <header className="flex h-14 shrink-0 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm sm:h-16 sm:px-6">
               <div className="md:hidden">
                 <SidebarTrigger />
               </div>
@@ -111,7 +112,7 @@ export default function AdminLayout({
                 <UserNav />
               </div>
            </header>
-          <main className="flex-1 p-4 sm:p-6">{children}</main>
+          <main className="flex-1 overflow-y-auto p-4 sm:p-6">{children}</main>
         </SidebarInset>
       </div>
     </SidebarProvider>
