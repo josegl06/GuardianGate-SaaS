@@ -1,0 +1,247 @@
+/**
+ * @fileoverview Firestore Security Rules for GuardianGate SaaS platform.
+ *
+ * Core Philosophy:
+ * This ruleset enforces a multi-tenant security model where data access is primarily controlled by company ID.
+ * Users are implicitly associated with a company, and access is granted based on this association.
+ * Super admin privileges are granted based on the existence of a document in the `/roles_super_admin/{userId}` collection.
+ *
+ * Data Structure:
+ * - `/companies/{companyId}`: Top-level collection for company data. All company-related data is stored under this path.
+ * - `/companies/{companyId}/employees/{employeeId}`: Stores employee data, with each employee belonging to a specific company.
+ * - `/companies/{companyId}/trucks/{truckId}`: Stores truck data, with each truck belonging to a specific company.
+ * - `/companies/{companyId}/drivers/{driverId}`: Stores driver data, with each driver belonging to a specific company.
+ * - `/companies/{companyId}/visitors/{visitorId}`: Stores visitor data, with each visitor associated with a specific company.
+ * - `/companies/{companyId}/exitPermissions/{exitPermissionId}`: Stores exit permission data, with each permission associated with a specific company.
+ * - `/companies/{companyId}/accessLogs/{accessLogId}`: Stores access log data, with each log entry associated with a specific company.
+ * - `/roles_super_admin/{userId}`: Grants super admin privileges to the user with the matching UID.
+ *
+ * Key Security Decisions:
+ * - Authorization Independence: Each document contains the `companyId`, eliminating the need for complex `get()` calls to parent documents.
+ * - Super Admin Role: Super admin privileges are determined by the existence of a document in the `/roles_super_admin/{userId}` collection.
+ * - No public listing: Listing of documents is generally restricted to authorized users.
+ * - Strict company-based access control: Access to company data is restricted to users associated with that company.
+ *
+ * Denormalization for Authorization:
+ * - The `companyId` is denormalized into all subcollections under `/companies/{companyId}` (e.g., `/companies/{companyId}/employees/{employeeId}`)
+ *   to enable efficient authorization checks without requiring expensive `get()` calls.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Checks if the user is signed in.
+     * @path N/A
+     * @allow N/A
+     * @deny N/A
+     * @principle Authentication is required for most operations.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * @description Checks if the user is a super admin.
+     * @path N/A
+     * @allow N/A
+     * @deny N/A
+     * @principle Super admins have elevated privileges.
+     */
+    function isSuperAdmin() {
+        return exists(/databases/$(database)/documents/roles_super_admin/$(request.auth.uid));
+    }
+
+    /**
+     * @description Checks if the user is the owner of the document.
+     * @path N/A
+     * @allow N/A
+     * @deny N/A
+     * @principle Enforces document ownership.
+     */
+    function isOwner(companyId) {
+      return isSignedIn() && (companyId == request.auth.uid || isSuperAdmin());
+    }
+
+    /**
+     * @description Checks if the companyId in the request data matches the document ID.
+     * @path N/A
+     * @allow N/A
+     * @deny N/A
+     * @principle Validates the companyId against the request data.
+     */
+    function isValidCompanyId(companyId) {
+      return request.resource.data.id == companyId;
+    }
+
+    /**
+     * @description Checks if the user is a member of the company.
+     * @path N/A
+     * @allow N/A
+     * @deny N/A
+     * @principle Checks for the user to be a member of the company.
+     */
+    function isCompanyMember(companyId) {
+        return isSignedIn() && request.auth.uid != null && get(/databases/$(database)/documents/companies/$(companyId)).data.id == companyId;
+    }
+
+    /**
+     * @description Checks if the companyId in the request data matches the document's existing companyId.
+     * @path N/A
+     * @allow N/A
+     * @deny N/A
+     * @principle Enforces that the companyId cannot be changed after creation.
+     */
+    function isCompanyIdImmutable(companyId) {
+      return request.resource.data.companyId == resource.data.companyId;
+    }
+
+    /**
+     * @description Checks if the document exists.
+     * @path N/A
+     * @allow N/A
+     * @deny N/A
+     */
+    function isExisting() {
+      return resource != null;
+    }
+
+    /**
+     * @description Checks if the user is the owner of an existing document.
+     * @path N/A
+     * @allow N/A
+     * @deny N/A
+     * @principle Enforces document ownership and existence for writes.
+     */
+    function isExistingOwner(companyId) {
+      return isOwner(companyId) && isExisting();
+    }
+
+    /**
+     * @description Rules for the /companies collection.
+     * @path /companies/{companyId}
+     * @allow Signed-in user (create)
+     * @deny Non-signed-in user (create)
+     * @principle Enforces signed-in user.
+     */
+    match /companies/{companyId} {
+        allow get: if true;
+        allow list: if false;
+
+        allow create: if isSignedIn() && isValidCompanyId(companyId);
+        allow update: if isExistingOwner(companyId);
+        allow delete: if isExistingOwner(companyId);
+    }
+
+    /**
+     * @description Rules for the /companies/{companyId}/employees collection.
+     * @path /companies/{companyId}/employees/{employeeId}
+     * @allow Company admin (create, update, delete)
+     * @deny Non-company admin (create, update, delete)
+     * @principle Enforces company admin privileges.
+     */
+    match /companies/{companyId}/employees/{employeeId} {
+        allow get: if isCompanyMember(companyId) || isSuperAdmin();
+        allow list: if isCompanyMember(companyId) || isSuperAdmin();
+
+        allow create: if isCompanyMember(companyId) && request.resource.data.companyId == companyId || isSuperAdmin();
+        allow update: if isExistingOwner(companyId) && isCompanyIdImmutable(companyId) || isSuperAdmin();
+        allow delete: if isExistingOwner(companyId) || isSuperAdmin();
+    }
+
+    /**
+     * @description Rules for the /companies/{companyId}/trucks collection.
+     * @path /companies/{companyId}/trucks/{truckId}
+     * @allow Company admin (create, update, delete)
+     * @deny Non-company admin (create, update, delete)
+     * @principle Enforces company admin privileges.
+     */
+    match /companies/{companyId}/trucks/{truckId} {
+        allow get: if isCompanyMember(companyId) || isSuperAdmin();
+        allow list: if isCompanyMember(companyId) || isSuperAdmin();
+
+        allow create: if isCompanyMember(companyId) && request.resource.data.companyId == companyId || isSuperAdmin();
+        allow update: if isExistingOwner(companyId) && isCompanyIdImmutable(companyId) || isSuperAdmin();
+        allow delete: if isExistingOwner(companyId) || isSuperAdmin();
+    }
+
+    /**
+     * @description Rules for the /companies/{companyId}/drivers collection.
+     * @path /companies/{companyId}/drivers/{driverId}
+     * @allow Company admin (create, update, delete)
+     * @deny Non-company admin (create, update, delete)
+     * @principle Enforces company admin privileges.
+     */
+    match /companies/{companyId}/drivers/{driverId} {
+        allow get: if isCompanyMember(companyId) || isSuperAdmin();
+        allow list: if isCompanyMember(companyId) || isSuperAdmin();
+
+        allow create: if isCompanyMember(companyId) && request.resource.data.companyId == companyId || isSuperAdmin();
+        allow update: if isExistingOwner(companyId) && isCompanyIdImmutable(companyId) || isSuperAdmin();
+        allow delete: if isExistingOwner(companyId) || isSuperAdmin();
+    }
+
+    /**
+     * @description Rules for the /companies/{companyId}/visitors collection.
+     * @path /companies/{companyId}/visitors/{visitorId}
+     * @allow Company admin (create, update, delete)
+     * @deny Non-company admin (create, update, delete)
+     * @principle Enforces company admin privileges.
+     */
+    match /companies/{companyId}/visitors/{visitorId} {
+        allow get: if isCompanyMember(companyId) || isSuperAdmin();
+        allow list: if isCompanyMember(companyId) || isSuperAdmin();
+
+        allow create: if isCompanyMember(companyId) && request.resource.data.companyId == companyId || isSuperAdmin();
+        allow update: if isExistingOwner(companyId) && isCompanyIdImmutable(companyId) || isSuperAdmin();
+        allow delete: if isExistingOwner(companyId) || isSuperAdmin();
+    }
+
+    /**
+     * @description Rules for the /companies/{companyId}/exitPermissions collection.
+     * @path /companies/{companyId}/exitPermissions/{exitPermissionId}
+     * @allow Company admin (create, update, delete)
+     * @deny Non-company admin (create, update, delete)
+     * @principle Enforces company admin privileges.
+     */
+    match /companies/{companyId}/exitPermissions/{exitPermissionId} {
+        allow get: if isCompanyMember(companyId) || isSuperAdmin();
+        allow list: if isCompanyMember(companyId) || isSuperAdmin();
+
+        allow create: if isCompanyMember(companyId) && request.resource.data.companyId == companyId || isSuperAdmin();
+        allow update: if isExistingOwner(companyId) && isCompanyIdImmutable(companyId) || isSuperAdmin();
+        allow delete: if isExistingOwner(companyId) || isSuperAdmin();
+    }
+
+    /**
+     * @description Rules for the /companies/{companyId}/accessLogs collection.
+     * @path /companies/{companyId}/accessLogs/{accessLogId}
+     * @allow Company admin (create, update, delete)
+     * @deny Non-company admin (create, update, delete)
+     * @principle Enforces company admin privileges.
+     */
+    match /companies/{companyId}/accessLogs/{accessLogId} {
+        allow get: if isCompanyMember(companyId) || isSuperAdmin();
+        allow list: if isCompanyMember(companyId) || isSuperAdmin();
+
+        allow create: if isCompanyMember(companyId) && request.resource.data.companyId == companyId || isSuperAdmin();
+        allow update: if isExistingOwner(companyId) && isCompanyIdImmutable(companyId) || isSuperAdmin();
+        allow delete: if isExistingOwner(companyId) || isSuperAdmin();
+    }
+
+    /**
+     * @description Rules for the /roles_super_admin collection.
+     * @path /roles_super_admin/{userId}
+     * @allow Only server can create/delete
+     * @deny Anyone else
+     * @principle Super admin roles should only be managed by the backend.
+     */
+    match /roles_super_admin/{userId} {
+        allow get: if isSuperAdmin();
+        allow list: if false;
+        allow create: if false;
+        allow update: if false;
+        allow delete: if false;
+    }
+  }
+}

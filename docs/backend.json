@@ -1,0 +1,434 @@
+{
+  "entities": {
+    "Company": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Company",
+      "type": "object",
+      "description": "Represents a company within the SaaS platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the company."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the company."
+        },
+        "contactEmail": {
+          "type": "string",
+          "description": "Contact email address for the company.",
+          "format": "email"
+        },
+        "subscriptionStatus": {
+          "type": "string",
+          "description": "Current subscription status of the company (e.g., active, inactive, trial)."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "contactEmail",
+        "subscriptionStatus"
+      ]
+    },
+    "Employee": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Employee",
+      "type": "object",
+      "description": "Represents an employee within a company.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the employee."
+        },
+        "companyId": {
+          "type": "string",
+          "description": "Reference to Company. (Relationship: Company 1:N Employee)"
+        },
+        "firstName": {
+          "type": "string",
+          "description": "First name of the employee."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "Last name of the employee."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the employee.",
+          "format": "email"
+        },
+        "role": {
+          "type": "string",
+          "description": "Job title of the employee."
+        }
+      },
+      "required": [
+        "id",
+        "companyId",
+        "firstName",
+        "lastName",
+        "email",
+        "role"
+      ]
+    },
+    "Truck": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Truck",
+      "type": "object",
+      "description": "Represents a truck managed by a company.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the truck."
+        },
+        "companyId": {
+          "type": "string",
+          "description": "Reference to Company. (Relationship: Company 1:N Truck)"
+        },
+        "licensePlate": {
+          "type": "string",
+          "description": "License plate number of the truck."
+        },
+        "make": {
+          "type": "string",
+          "description": "Make of the truck."
+        },
+        "model": {
+          "type": "string",
+          "description": "Model of the truck."
+        }
+      },
+      "required": [
+        "id",
+        "companyId",
+        "licensePlate",
+        "make",
+        "model"
+      ]
+    },
+    "Driver": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Driver",
+      "type": "object",
+      "description": "Represents an authorized driver for a company's trucks.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the driver."
+        },
+        "companyId": {
+          "type": "string",
+          "description": "Reference to Company. (Relationship: Company 1:N Driver)"
+        },
+        "firstName": {
+          "type": "string",
+          "description": "First name of the driver."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "Last name of the driver."
+        },
+        "licenseNumber": {
+          "type": "string",
+          "description": "Driver's license number."
+        }
+      },
+      "required": [
+        "id",
+        "companyId",
+        "firstName",
+        "lastName",
+        "licenseNumber"
+      ]
+    },
+    "Visitor": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Visitor",
+      "type": "object",
+      "description": "Represents a pre-registered visitor.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the visitor."
+        },
+        "companyId": {
+          "type": "string",
+          "description": "Reference to Company. (Relationship: Company 1:N Visitor)"
+        },
+        "firstName": {
+          "type": "string",
+          "description": "First name of the visitor."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "Last name of the visitor."
+        },
+        "scheduledVisit": {
+          "type": "string",
+          "description": "Scheduled date and time for the visit.",
+          "format": "date-time"
+        },
+        "approved": {
+          "type": "boolean",
+          "description": "Indicates whether the visit has been approved."
+        }
+      },
+      "required": [
+        "id",
+        "companyId",
+        "firstName",
+        "lastName",
+        "scheduledVisit",
+        "approved"
+      ]
+    },
+    "ExitPermission": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ExitPermission",
+      "type": "object",
+      "description": "Represents an exit permission granted to a truck and driver.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the exit permission."
+        },
+        "companyId": {
+          "type": "string",
+          "description": "Reference to Company. (Relationship: Company 1:N ExitPermission)"
+        },
+        "truckId": {
+          "type": "string",
+          "description": "Reference to Truck. (Relationship: Truck 1:N ExitPermission)"
+        },
+        "driverId": {
+          "type": "string",
+          "description": "Reference to Driver. (Relationship: Driver 1:N ExitPermission)"
+        },
+        "validFrom": {
+          "type": "string",
+          "description": "Start date and time when the permission is valid.",
+          "format": "date-time"
+        },
+        "validUntil": {
+          "type": "string",
+          "description": "End date and time when the permission is valid.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "companyId",
+        "truckId",
+        "driverId",
+        "validFrom",
+        "validUntil"
+      ]
+    },
+    "AccessLog": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "AccessLog",
+      "type": "object",
+      "description": "Represents an access log entry.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the access log entry."
+        },
+        "companyId": {
+          "type": "string",
+          "description": "Reference to Company. (Relationship: Company 1:N AccessLog)"
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp of the access event.",
+          "format": "date-time"
+        },
+        "personId": {
+          "type": "string",
+          "description": "Identifier of the person accessing (e.g., employeeId, visitorId). Can be null if not identified."
+        },
+        "vehicleId": {
+          "type": "string",
+          "description": "Identifier of the vehicle accessing (e.g., truckId). Can be null if no vehicle involved."
+        },
+        "accessType": {
+          "type": "string",
+          "description": "The access type, example: 'entry' or 'exit'."
+        },
+        "method": {
+          "type": "string",
+          "description": "The method of verification, example: 'facial recognition'."
+        }
+      },
+      "required": [
+        "id",
+        "companyId",
+        "timestamp"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/companies/{companyId}",
+        "definition": {
+          "entityName": "Company",
+          "schema": {
+            "$ref": "#/backend/entities/Company"
+          },
+          "description": "Stores company information.  Top-level collection for company-specific data. Includes denormalized 'companyId' in subcollections for authorization independence.",
+          "params": [
+            {
+              "name": "companyId",
+              "description": "Unique identifier for the company."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/companies/{companyId}/employees/{employeeId}",
+        "definition": {
+          "entityName": "Employee",
+          "schema": {
+            "$ref": "#/backend/entities/Employee"
+          },
+          "description": "Stores employee data. Includes denormalized 'companyId' for authorization independence.",
+          "params": [
+            {
+              "name": "companyId",
+              "description": "Unique identifier for the company."
+            },
+            {
+              "name": "employeeId",
+              "description": "Unique identifier for the employee."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/companies/{companyId}/trucks/{truckId}",
+        "definition": {
+          "entityName": "Truck",
+          "schema": {
+            "$ref": "#/backend/entities/Truck"
+          },
+          "description": "Stores truck data. Includes denormalized 'companyId' for authorization independence.",
+          "params": [
+            {
+              "name": "companyId",
+              "description": "Unique identifier for the company."
+            },
+            {
+              "name": "truckId",
+              "description": "Unique identifier for the truck."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/companies/{companyId}/drivers/{driverId}",
+        "definition": {
+          "entityName": "Driver",
+          "schema": {
+            "$ref": "#/backend/entities/Driver"
+          },
+          "description": "Stores driver data. Includes denormalized 'companyId' for authorization independence.",
+          "params": [
+            {
+              "name": "companyId",
+              "description": "Unique identifier for the company."
+            },
+            {
+              "name": "driverId",
+              "description": "Unique identifier for the driver."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/companies/{companyId}/visitors/{visitorId}",
+        "definition": {
+          "entityName": "Visitor",
+          "schema": {
+            "$ref": "#/backend/entities/Visitor"
+          },
+          "description": "Stores visitor data. Includes denormalized 'companyId' for authorization independence.",
+          "params": [
+            {
+              "name": "companyId",
+              "description": "Unique identifier for the company."
+            },
+            {
+              "name": "visitorId",
+              "description": "Unique identifier for the visitor."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/companies/{companyId}/exitPermissions/{exitPermissionId}",
+        "definition": {
+          "entityName": "ExitPermission",
+          "schema": {
+            "$ref": "#/backend/entities/ExitPermission"
+          },
+          "description": "Stores exit permission data. Includes denormalized 'companyId' for authorization independence.",
+          "params": [
+            {
+              "name": "companyId",
+              "description": "Unique identifier for the company."
+            },
+            {
+              "name": "exitPermissionId",
+              "description": "Unique identifier for the exit permission."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/companies/{companyId}/accessLogs/{accessLogId}",
+        "definition": {
+          "entityName": "AccessLog",
+          "schema": {
+            "$ref": "#/backend/entities/AccessLog"
+          },
+          "description": "Stores access log data. Includes denormalized 'companyId' for authorization independence.",
+          "params": [
+            {
+              "name": "companyId",
+              "description": "Unique identifier for the company."
+            },
+            {
+              "name": "accessLogId",
+              "description": "Unique identifier for the access log entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_super_admin/{userId}",
+        "definition": {
+          "entityName": "user",
+          "schema": {
+            "$ref": "#/backend/entities/user"
+          },
+          "description": "Documents in this collection grant super admin privileges to the user with the matching UID. Existence of document confers role.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "Firebase UID of the user."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "This Firestore structure prioritizes security and scalability for the GuardianGate SaaS platform, focusing on Authorization Independence and clear access control. It leverages path-based ownership for user-specific data and a membership map approach for collaborative resources. The structure is designed to avoid using `get()` calls in security rules, which enhances atomicity and debuggability. Custom claims are avoided (DBAC) by storing roles in the database, which enables secure list operations (QAPs). Denormalization is extensively used to achieve Authorization Independence, ensuring that all necessary authorization data is present within each document, eliminating the need to traverse the database hierarchy during authorization checks. This is particularly evident in the subcollections under the 'companies' collection, where companyId is duplicated in child documents to enable company-based access control without relying on parent document reads. Segregation is achieved by isolating resources of different companies to separate collections, enabling rules based on `request.auth.uid` and the `companyId` stored within the documents. Global roles are managed via the 'roles_super_admin' collection, providing a simple mechanism for granting super-admin privileges based on document existence."
+  }
+}
