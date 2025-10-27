@@ -24,12 +24,9 @@ import {
   CalendarClock,
   KeyRound,
   FileText,
-  Briefcase,
-  PanelLeft,
 } from "lucide-react";
 import { Icons } from "@/components/icons";
 import { UserNav } from "@/components/user-nav";
-import { Button } from "@/components/ui/button";
 
 const companyNav = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },

@@ -19,12 +19,9 @@ import {
 import {
   LayoutDashboard,
   Building,
-  CreditCard,
-  PanelLeft,
 } from "lucide-react";
 import { Icons } from "@/components/icons";
 import { UserNav } from "@/components/user-nav";
-import { Button } from "@/components/ui/button";
 
 const superAdminNav = [
   { href: "/admin/dashboard", label: "Global Dashboard", icon: LayoutDashboard },
